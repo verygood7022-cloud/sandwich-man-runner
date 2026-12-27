@@ -144,11 +144,15 @@ function update(){
     // 偶爾給兩台三輪車
     if(!story&&Math.random()<.1)kinds[Math.random()*3|0]=1;
     kinds.forEach((good,i)=>items.push({l:i-1,d:700,good}));
-    items.push({l:(Math.random()*3|0)-1,d:812,coin:true});next=story?speed*150:225;
+    items.push({l:(Math.random()*3|0)-1,d:812,coin:true});next=speed*150; // 兩種模式都約 2.5 秒一排
   }
   // 隨機從天而降的 😂：落在 1～2 秒後會跑到的位置
   if(--laughT<=0){
-    const safe=(Math.random()*3|0)-1,d=speed*(60+Math.random()*60); // 一次兩顆，永遠留一條空道
+    // 一次兩顆；d 限制在 580 內，確保附近的道具排都已生成
+    const d=Math.min(580,speed*(60+Math.random()*60));
+    // 三輪車所在跑道必須淨空
+    const near=items.filter(it=>it.good&&!it.coin&&Math.abs(it.d-d)<130).sort((a,b)=>Math.abs(a.d-d)-Math.abs(b.d-d))[0];
+    const safe=near?near.l:(Math.random()*3|0)-1;
     [-1,0,1].filter(l=>l!==safe).forEach((l,i)=>items.push({laugh:true,l,d,h:420+i*60,vh:6}));
     laughT=(story?180:150)+Math.random()*150;
   }
